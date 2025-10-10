@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - Graphical Password</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #a2c2e6, #f4f4f9);
+      text-align: center;
+      padding: 40px;
+      margin: 0;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 500px;
+      margin: auto;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    }
+    h1 {
+      color: #333;
+    }
+    p {
+      color: #666;
+    }
+    #image-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 20px auto;
+      max-width: 400px;
+    }
+    .grid-img {
+      width: 100%;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 10px;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: transform 0.3s, border-color 0.3s;
+    }
+    .grid-img:hover {
+      transform: scale(1.05);
+    }
+    .grid-img.selected {
+      border-color: #4CAF50;
+    }
+    .button {
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s;
+      margin-top: 20px;
+    }
+    .button:hover {
+      background-color: #45a049;
+    }
+    .message {
+      font-size: 16px;
+      margin-top: 15px;
+    }
+    a {
+      display: block;
+      margin-top: 15px;
+      color: #007BFF;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Register Graphical Password</h1>
+    <p>Select a sequence of images to create your password.</p>
+
+    <div id="image-grid"></div>
+
+    <button class="button" onclick="registerPassword()">Register</button>
+    <p id="message" class="message"></p>
+
+    <a href="login.html">Already registered? Go to Login</a>
+  </div>
+
+  <script>
+    const imageGrid = document.getElementById("image-grid");
+    const message = document.getElementById("message");
+
+    const images = [
+      "https://picsum.photos/id/1011/200",
+      "https://picsum.photos/id/1012/200",
+      "https://picsum.photos/id/1015/200",
+      "https://picsum.photos/id/1020/200",
+      "https://picsum.photos/id/1024/200",
+      "https://picsum.photos/id/1025/200",
+      "https://picsum.photos/id/1027/200",
+      "https://picsum.photos/id/1031/200",
+      "https://picsum.photos/id/1043/200"
+    ];
+
+    let selectedSequence = [];
+
+    function createGrid() {
+      imageGrid.innerHTML = "";
+      const shuffledImages = [...images].map((src, index) => ({ src, id: index }));
+      shuffledImages.sort(() => Math.random() - 0.5);
+      shuffledImages.forEach(({ src, id }) => {
+        const img = document.createElement("img");
+        img.src = src;
+        img.className = "grid-img";
+        img.dataset.id = id;
+        img.addEventListener("click", () => selectImage(id, img));
+        imageGrid.appendChild(img);
+      });
+    }
+
+    function selectImage(id, img) {
+      if (img.classList.contains("selected")) {
+        img.classList.remove("selected");
+        selectedSequence = selectedSequence.filter(item => item !== id);
+      } else {
+        img.classList.add("selected");
+        selectedSequence.push(id);
+      }
+    }
+
+    function registerPassword() {
+      if (selectedSequence.length === 0) {
+        showMessage("Please select at least one image.", "red");
+        return;
+      }
+      localStorage.setItem("graphicalPassword", JSON.stringify(selectedSequence));
+      showMessage("Password registered successfully!", "green");
+      selectedSequence = [];
+      setTimeout(() => (window.location.href = "login.html"), 1500);
+    }
+
+    function showMessage(text, color) {
+      message.textContent = text;
+      message.style.color = color;
+    }
+
+    createGrid();
+  </script>
+</body>
+</html>
